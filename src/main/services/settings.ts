@@ -49,6 +49,9 @@ export function defaultPrefs(): Preferences {
     hideGettingStarted: false,
     signCert: '',
     signAlways: false,
+    ewayRemind: true,
+    ewayInside: 0,
+    ewayOutside: 0,
   };
 }
 
@@ -107,6 +110,9 @@ export function savePrefs(db: Db, patch: Partial<Preferences>): Preferences {
   if (next.lockDate && !isISODate(next.lockDate)) throw new AppError('Enter a valid lock date.', 'lockDate');
   for (const key of ['creditDays', 'quoteDays'] as const) {
     if (!Number.isInteger(next[key]) || next[key] < 0 || next[key] > 3650) throw new AppError('Enter the number of days as a whole number.', key);
+  }
+  for (const key of ['ewayInside', 'ewayOutside'] as const) {
+    if (!Number.isInteger(next[key]) || next[key] < 0 || next[key] > 1e12) throw new AppError('Enter the e-Way bill limit in rupees.', key);
   }
   next.backupKeep = Math.min(365, Math.max(3, Math.round(next.backupKeep) || 30));
   next.refFields = next.refFields.map((f) => ({ ...f, label: f.label.trim() })).filter((f) => f.label);

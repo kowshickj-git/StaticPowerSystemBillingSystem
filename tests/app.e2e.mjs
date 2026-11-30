@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'sps-app-'));
 const shots = process.env.SHOTS ?? '';
 const electron = createRequire(import.meta.url)('electron');
-const exe = process.env.APP_EXE ?? electron;
+const exe = process.env.APP_EXE ?? process.env.APP_ELECTRON ?? electron;
 const problems = [];
 let app;
 let page;
@@ -380,6 +380,174 @@ try {
     await page.locator('.pill', { hasText: 'Converted' }).waitFor();
   });
 
+  await step('e-Way bill: the form is filled in, checked, and saved as a file for the portal', async () => {
+    await goto('#/settings/eway');
+    assert.equal(await page.getByLabel('Going to another state').inputValue(), '50,000.00');
+    assert.equal(await page.getByLabel('Moving inside Tamil Nadu').inputValue(), '1,00,000.00');
+    await shot('70-eway-settings');
+    await goto('#/list/invoice');
+    await openInvoice('SPS/26-27/75');
+    const card = page.locator('.eway-card');
+    await card.getByText('Goods worth ₹1,06,200 are going to Puducherry').waitFor();
+    await shot('71-eway-card');
+    await button('Make the e-Way bill file').click();
+    assert.equal(await dialog().getByLabel('City or town').inputValue(), 'Puducherry');
+    assert.equal(await dialog().getByLabel('PIN code').inputValue(), '605001');
+    await dialog().getByText('Billed to EXAMPLE BUYERS, Tamil Nadu').waitFor();
+    await dialog().getByText('Still needed (1)').waitFor();
+    await button('Make the file').click();
+    await mistake("Enter the vehicle number, or the transporter's ID", 'Vehicle number');
+    await shot('72-eway-form');
+    // Closing with something typed asks first.
+    await dialog().getByLabel('Vehicle number').fill('tn 10 ab 1234');
+    await page.keyboard.press('Escape');
+    await dialog().getByText('Close without saving?').waitFor();
+    await button('Keep editing').click();
+    await dialog().getByLabel('Distance in km').fill('160');
+    await dialog().getByLabel("Transporter's name").fill('Example Roadways');
+    await dialog().getByText('Ready. Every field the portal checks is filled in.').waitFor();
+    assert.equal(await dialog().getByLabel('Vehicle number').inputValue(), 'TN10AB1234');
+    await shot('73-eway-ready');
+    await button('Make the file').click();
+    await toast('File saved: EWB_SPS-26-27-75_');
+    await dialog().getByText('Generate Bulk').waitFor();
+    await shot('74-eway-upload', 900);
+    const dir = path.join(docs, 'FY 2026-27', 'e-Way bills');
+    const [name] = fs.readdirSync(dir);
+    const file = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+    const b = file.billLists[0];
+    assert.deepEqual([file.version, b.docNo, b.vehicleNo, b.toPincode, b.transDistance, b.transType, b.cgstValue, b.totInvValue], ['1.1.1026', 'SPS/26-27/75', 'TN10AB1234', 605001, 160, 2, 8100, 106200]);
+    await opened();
+    await button('Open the portal').click();
+    await button('Show the file').click();
+    await page.waitForTimeout(250);
+    assert.deepEqual(await opened(), ['https://ewaybillgst.gov.in/', path.join(dir, name)]);
+    // Left for later, it stays on the list.
+    await button('I will do it later').click();
+    await card.getByText('Not uploaded yet').waitFor();
+  });
+
+  await step('e-Way bill: the number from the portal is checked, kept and printed', async () => {
+    const card = page.locator('.eway-card');
+    await button('Upload and enter the number').click();
+    await dialog().getByLabel('e-Way bill number').fill('1234 5678');
+    await button('Save the number').click();
+    await mistake('This one has 8', 'e-Way bill number');
+    const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    assert.deepEqual([await dialog().getByLabel('Made on').inputValue(), await dialog().getByLabel('Valid until').inputValue()], [day(0), day(1)]);
+    await dialog().getByLabel('e-Way bill number').fill('1234 5678 9012');
+    await page.keyboard.press('Control+s');
+    await toast('e-Way bill 1234 5678 9012 saved');
+    await card.locator('.eway-no', { hasText: '1234 5678 9012' }).waitFor();
+    const paper = page.frameLocator('.preview iframe[aria-hidden=false]');
+    await paper.getByText('e-Way Bill No.').waitFor();
+    await paper.getByText('1234 5678 9012').waitFor();
+    await shot('75-eway-done', 900);
+    // Cancelled on the portal: cleared here, after asking.
+    await button('Cancelled on the portal').click();
+    await button('Yes, it was cancelled').click();
+    await toast('e-Way bill cleared');
+    await card.getByText('To do').waitFor();
+    // Deleting it mentions an e-Way bill only when there is one.
+    const askDelete = async (times) => {
+      await menu('More', 'Delete');
+      await dialog().getByText('This removes it from your accounts').waitFor();
+      assert.equal(await dialog().getByText('It has e-Way bill 1234 5678 9012.').count(), times);
+      await dialog().getByRole('button', { name: 'Keep it' }).click();
+      await dialog().waitFor({ state: 'detached' });
+    };
+    await askDelete(0);
+    await button('I already have the number').click();
+    await dialog().getByLabel('e-Way bill number').fill('123456789012');
+    await button('Save the number').click();
+    await toast('e-Way bill 1234 5678 9012 saved');
+    await card.locator('.eway-no').waitFor();
+    await askDelete(1);
+  });
+
+  await step('e-Way bills: reminders, several in one file, and not needed', async () => {
+    await goto('#/');
+    // Invoice 76 goes to Maharashtra. Invoice 77 is 53,100 inside the state, which needs none.
+    const reminder = page.getByText('SPS/26-27/76 for Kaveri Hospitals: goods worth ₹2,02,960 need an e-Way bill before they leave.');
+    await reminder.waitFor();
+    await shot('76-eway-dashboard');
+    await goto('#/list/invoice');
+    for (const n of ['SPS/26-27/75', 'SPS/26-27/76', 'SPS/26-27/77']) await page.locator('tr', { hasText: n }).getByRole('checkbox').check();
+    await button('e-Way bill file').click();
+    await dialog().getByText('Not in the file').or(dialog().getByText('Nothing could be put in a file yet')).waitFor();
+    await dialog().getByText('It already has e-Way bill 1234 5678 9012.').waitFor();
+    await shot('77-eway-bulk');
+    await dialog().locator('li', { hasText: 'SPS/26-27/77' }).getByRole('button', { name: 'Open' }).click();
+    const card = page.locator('.eway-card');
+    await card.getByText('moving inside Tamil Nadu. Up to ₹1,00,000, an e-Way bill is usually not needed.').waitFor();
+    await card.getByRole('button', { name: 'Make one anyway' }).waitFor();
+    await goto('#/list/invoice');
+    await openInvoice('SPS/26-27/76');
+    await page.waitForSelector('.view-page');
+    await button('Make the e-Way bill file').click();
+    await dialog().getByText('Goods go to: enter the PIN code.').waitFor();
+    await dialog().getByRole('textbox', { name: /^Address/ }).fill('Station Road');
+    await dialog().getByLabel('City or town').fill('Pune');
+    await dialog().getByLabel('PIN code').fill('411001');
+    await page.getByRole('button', { name: 'Rail', exact: true }).click();
+    await dialog().getByLabel('RR number').fill('12345');
+    await dialog().getByText('must start with P (parcel)').waitFor();
+    await dialog().getByRole('button', { name: 'Road', exact: true }).click();
+    await dialog().getByLabel("Transporter's name").fill('Example Roadways');
+    await dialog().getByLabel("Transporter's ID").fill('27aapfu0939f1zv');
+    await dialog().getByLabel('RR number').waitFor({ state: 'detached' });
+    await dialog().getByLabel('LR date').waitFor();
+    await dialog().getByLabel('LR number').fill('');
+    await dialog().getByText('Ready. Every field').waitFor();
+    await button('Save for later').click();
+    await toast('e-Way bill details saved');
+    await button('Not needed for this one').click();
+    await dialog().getByLabel('Reason').fill('The customer collected it');
+    await button('Mark as not needed').click();
+    await toast('Marked as not needed');
+    await card.getByText('Marked as not needed: The customer collected it').waitFor();
+    await goto('#/report/eway-bills?from=2026-04-01&to=2027-03-31');
+    const table = await page.locator('table').first().innerText();
+    assert.match(table, /SPS\/26-27\/75[\s\S]*Done[\s\S]*1234 5678 9012/);
+    assert.match(table, /SPS\/26-27\/76[\s\S]*Not needed: The customer collected it/);
+    assert.doesNotMatch(table, /SPS\/26-27\/77/);
+    await shot('78-eway-report');
+    await goto('#/');
+    await page.waitForSelector('.stats.main');
+    assert.equal(await reminder.count(), 0);
+  });
+
+  await step('e-Way bill for a delivery challan asks why the goods are moving', async () => {
+    await goto('#/new/challan');
+    await pick(page.getByPlaceholder("Type the customer's name"), 'example b');
+    await pick(page.getByLabel('Item 1'), '6kva');
+    await page.getByLabel('Quantity').first().fill('3');
+    await page.keyboard.press('Control+s');
+    await toast('Delivery challan DC/26-27/1 saved');
+    await page.locator('.eway-card').getByRole('button', { name: 'Make the e-Way bill file' }).click();
+    await dialog().getByLabel('Vehicle number').fill('TN10AB1234');
+    await button('Make the file').click();
+    await mistake('for example: standby unit', 'Say why');
+    await dialog().getByLabel('Say why').fill('Standby unit');
+    await shot('79-eway-challan');
+    await dialog().getByLabel('They leave from another address').check();
+    await dialog().getByLabel('PIN code').first().fill('600058');
+    await button('Make the file').click();
+    await toast('File saved: EWB_DC-26-27-1_');
+    const dir = path.join(docs, 'FY 2026-27', 'e-Way bills');
+    const b = JSON.parse(fs.readFileSync(path.join(dir, fs.readdirSync(dir).find((f) => f.includes('DC-26-27-1'))), 'utf8')).billLists[0];
+    assert.deepEqual([b.docType, b.subSupplyType, b.subSupplyDesc, b.transType, b.fromPincode, b.cgstValue, b.totInvValue], ['CHL', 8, 'Standby unit', 3, 600058, 0, 135000]);
+    await button('I will do it later').click();
+    await page.locator('.eway-card').getByText('Not uploaded yet').waitFor();
+    // The goods were edited after the file was made, so it must be made again.
+    await page.keyboard.press('Control+e');
+    await page.getByLabel('Quantity').first().fill('2');
+    await page.keyboard.press('Control+s');
+    await toast('Delivery challan DC/26-27/1 saved');
+    await page.locator('.eway-card').getByText('was changed after the file was made').waitFor();
+    await shot('80-eway-stale');
+  });
+
   await step('stamp: the paper is removed and it prints on the invoice', async () => {
     await goto('#/settings/signature');
     // A grey, uneven sheet with a blue stamp and grey print showing through.
@@ -620,7 +788,7 @@ try {
 
   await step('it fits a small laptop screen without sideways scrolling', async () => {
     await resize(1040, 640);
-    for (const h of ['#/', '#/new/invoice', '#/list/invoice', '#/funds', '#/items', '#/templates', '#/settings/company', '#/auditor', '#/reports']) {
+    for (const h of ['#/', '#/new/invoice', '#/list/invoice', '#/funds', '#/items', '#/templates', '#/settings/company', '#/settings/eway', '#/report/eway-bills', '#/auditor', '#/reports']) {
       await goto(h);
       await page.waitForTimeout(200);
       const wide = await page.evaluate(() => [document.body, ...document.querySelectorAll('.page')].some((e) => e.scrollWidth > e.clientWidth + 1));
@@ -689,6 +857,16 @@ try {
 } catch (e) {
   console.error(e);
   process.exitCode = 1;
+  // What the window looked like, so that a failure that cannot be repeated can still be explained.
+  const soon = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r('no answer'), 3000))]).catch((x) => x.message);
+  console.error('room:', room, '| window messages:', JSON.stringify(problems.slice(-5)));
+  console.error('page:', await soon(page.evaluate(() => `${location.href} ${document.visibilityState} ${document.body.innerText.slice(0, 160).replace(/\s+/g, ' ')}`)));
+  console.error('drawing:', await soon(page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => r('yes')); setTimeout(() => r('no frames'), 1500); }))));
+  console.error('main:', JSON.stringify(await soon(app.evaluate(({ BrowserWindow, powerMonitor }) => ({
+    idle: powerMonitor.getSystemIdleState(60), windows: BrowserWindow.getAllWindows().map((w) => ({ url: w.webContents.getURL(), visible: w.isVisible(), crashed: w.webContents.isCrashed(), loading: w.webContents.isLoading() })),
+  })))));
+  const log = path.join(dataDir(), 'error.log');
+  if (fs.existsSync(log)) console.error('error.log:', fs.readFileSync(log, 'utf8').slice(-600));
 } finally {
   await app?.close().catch(() => undefined);
   fs.rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });

@@ -12,6 +12,7 @@ import {
   balanceSheet, fundsBalanceAt, ledgerRows, moneyFlows, monthlyFigures, movements, outstanding, profitAndLoss, trialBalance,
   type PlLine, type SheetGroup,
 } from './books';
+import { ewayReport } from './eway';
 import { gstr1, gstr3b, inward, itcRegister, totals } from './gst';
 import { getLedger, getParty } from './masters';
 import { getPrefs } from './settings';
@@ -668,6 +669,7 @@ export function runReport(db: Db, id: string, params: ReportParams): Report {
       case 'gstr1': return gstr1(db, from, to);
       case 'gstr3b': return gstr3b(db, from, to);
       case 'itc-register': return itcRegister(db, from, to);
+      case 'eway-bills': return ewayReport(db, from, to);
       case 'tds-register': return tdsRegister(db, from, to);
       case 'stock-summary': return stockSummary(db, from, to);
       case 'stock-movement': return stockMovement(db, from, to, params.itemId);

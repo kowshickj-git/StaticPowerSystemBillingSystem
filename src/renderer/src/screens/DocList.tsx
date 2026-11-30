@@ -1,6 +1,7 @@
-import { FileDown, FileSpreadsheet, Paperclip, Plus, Search, X } from 'lucide-react';
+import { FileDown, FileSpreadsheet, Paperclip, Plus, Search, Truck, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatDate, fyRange } from '@shared/dates';
+import { EWAY_DOCS } from '@shared/eway';
 import { inr, money } from '@shared/money';
 import type { VoucherFilter, VoucherSummary, VoucherType } from '@shared/types';
 import { DOC_TYPES, VOUCHERS } from '@shared/vouchers';
@@ -12,6 +13,7 @@ import { toast } from '../ui/dialogs';
 import { Button, Card, Empty, Input, Loading, makePeriod, Notice, Page, PeriodPicker, Segmented, Stat, StatusPill, type Period } from '../ui/kit';
 import { useSettled } from '../ui/preview';
 import { DataTable, type Column } from '../ui/table';
+import { EwayBulk } from './Eway';
 import { EntryDialog, type EntryRequest } from './Money';
 
 type Tab = 'all' | 'open' | 'overdue' | 'paid' | 'cancelled';
@@ -50,6 +52,7 @@ function List({ type, route }: { type: VoucherType; route: Route }) {
   const [selected, setSelected] = useState<Set<string | number>>(new Set());
   const [entry, setEntry] = useState<EntryRequest | null>(route.query.has('new') ? { type } : null);
   const [working, setWorking] = useState(false);
+  const [eway, setEway] = useState<number[] | null>(null);
   const searchBox = useRef<HTMLInputElement>(null);
   const settled = useSettled(search, 180);
 
@@ -159,6 +162,7 @@ function List({ type, route }: { type: VoucherType; route: Route }) {
           <b>{selected.size} selected</b>
           <Button small icon={FileDown} busy={working} onClick={() => saveMany('pdf')}>Save PDFs</Button>
           {type !== 'purchase' && <Button small icon={FileSpreadsheet} disabled={working} onClick={() => saveMany('xlsx')}>Save Excel files</Button>}
+          {EWAY_DOCS.includes(type) && <Button small icon={Truck} disabled={working} onClick={() => setEway([...selected].map(Number))}>e-Way bill file</Button>}
           <Button small kind="ghost" onClick={() => setSelected(new Set())}>Clear</Button>
         </div>
       )}
@@ -174,6 +178,7 @@ function List({ type, route }: { type: VoucherType; route: Route }) {
           />
         </Card>
       )}
+      {eway && <EwayBulk ids={eway} onClose={() => setEway(null)} />}
       {entry && <EntryDialog request={entry} onClose={() => { setEntry(null); if (route.query.has('new')) void go(to(`/list/${type}`), { replace: true }); }} />}
     </Page>
   );

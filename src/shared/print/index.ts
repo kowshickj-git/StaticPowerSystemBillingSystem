@@ -20,6 +20,7 @@ export function printableFromVoucher(v: Voucher): PrintableDoc {
     supplyType: v.supplyType, taxMode: v.taxMode, reverseCharge: v.reverseCharge, lines: v.lines, docDiscount: v.docDiscount, roundOffOn: v.roundOffOn,
     terms: v.terms, notes: v.notes, cancelled: v.status === 'cancelled', refNo: v.refNo, refDate: v.refDate,
     against: original ? { number: original.number, date: original.date } : null,
+    eway: v.eway?.number ? { number: v.eway.number, vehicleNo: v.eway.details?.vehicleNo ?? '' } : null,
   };
 }
 export { voucherHtml } from './voucher';

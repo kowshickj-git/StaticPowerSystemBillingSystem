@@ -1,11 +1,12 @@
 import {
-  ArrowDown, ArrowUp, BookOpen, Building2, CheckCircle2, Download, FileSpreadsheet, Files, FolderOpen, HardDriveDownload, Hash, History, Keyboard, Landmark, ListChecks, LockKeyhole,
-  Mail, Palette, PenLine, Pencil, Plus, RotateCcw, Trash2, Upload, type LucideIcon,
+  ArrowDown, ArrowUp, BookOpen, Building2, CheckCircle2, Download, ExternalLink, FileSpreadsheet, Files, FolderOpen, HardDriveDownload, Hash, History, Keyboard, Landmark, ListChecks, LockKeyhole,
+  Mail, Palette, PenLine, Pencil, Plus, RotateCcw, Trash2, Truck, Upload, type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { formatDate, fyOf, isISODate, type ISODate } from '@shared/dates';
+import { companyPlace, EWAY_FORMAT, ewayLimits } from '@shared/eway';
 import { buildFileName, FILE_PRESETS, FILE_TOKENS } from '@shared/filenames';
-import { panFromGstin, stateFromGstin } from '@shared/gst';
+import { panFromGstin, stateFromGstin, stateName } from '@shared/gst';
 import { inr, type Paise } from '@shared/money';
 import { formatNumber, formatProblem } from '@shared/numbering';
 import type { BackupInfo, Company, Preferences, RefField, SeriesSetting, VoucherType } from '@shared/types';
@@ -26,6 +27,7 @@ const TABS: { id: string; label: string; icon: LucideIcon; body: () => ReactNode
   { id: 'invoice', label: 'Invoice details', icon: ListChecks, body: () => <InvoiceTab /> },
   { id: 'files', label: 'File names and folders', icon: Files, body: () => <FilesTab /> },
   { id: 'accounting', label: 'Accounting', icon: BookOpen, body: () => <AccountingTab /> },
+  { id: 'eway', label: 'e-Way bill', icon: Truck, body: () => <EwayTab /> },
   { id: 'auditor', label: 'Auditor', icon: Mail, body: () => <AuditorTab /> },
   { id: 'import', label: 'Import from Excel', icon: Upload, body: () => <ImportTab /> },
   { id: 'backup', label: 'Backup and restore', icon: HardDriveDownload, body: () => <BackupTab /> },
@@ -389,6 +391,46 @@ function StockValues() {
   );
 }
 
+/* ------------------------------ e-Way bill ------------------------------ */
+
+function EwayTab() {
+  const { state } = useApp();
+  const f = usePrefs(['ewayRemind', 'ewayInside', 'ewayOutside'] as const);
+  const v = f.value;
+  const home = state.company.stateCode;
+  const limits = ewayLimits(v, home);
+  const place = companyPlace(state.company);
+  const missing = [!state.company.gstin && 'GSTIN', !place.address && 'address', !place.place && 'city', !place.pincode && 'PIN code'].filter(Boolean);
+  return (
+    <>
+      {missing.length > 0 && <Notice tone="warn" action={<Button small onClick={() => void go('/settings/company')}>Company details</Button>}>Your {missing.join(', ')} {missing.length === 1 ? 'is' : 'are'} missing. The e-Way bill portal needs {missing.length === 1 ? 'it' : 'them'}.</Notice>}
+      <Card title="When an e-Way bill is needed" subtitle="Goods worth more than this, with GST. Services and goods at 0% GST are not counted.">
+        <div className="grid2">
+          <Field label="Going to another state" error={f.err('ewayOutside')} hint="The limit everywhere in India is ₹50,000"><MoneyInput value={limits.outside} onChange={(x) => f.set({ ewayOutside: x })} /></Field>
+          <Field label={`Moving inside ${stateName(home) || 'your state'}`} error={f.err('ewayInside')} hint={home === '33' ? 'Tamil Nadu: ₹1,00,000. Check with your auditor if it has changed.' : 'Each state sets its own limit. Ask your auditor for yours.'}><MoneyInput value={limits.inside} onChange={(x) => f.set({ ewayInside: x })} /></Field>
+        </div>
+        <div className="gap-top"><Check checked={v.ewayRemind} onChange={(ewayRemind) => f.set({ ewayRemind })}>Remind me on the dashboard</Check></div>
+      </Card>
+      <Card title="How it works">
+        <ol className="how">
+          <li><span>Open an invoice or challan and press <b>Make the e-Way bill file</b>. Every field is checked before the file is saved.</span></li>
+          <li><span>Sign in to the government portal, choose <b>e-Waybill &gt; Generate Bulk</b>, and upload the file.</span></li>
+          <li><span>Enter the number it gives. It prints on the invoice, and the report <button type="button" className="link" onClick={() => void go('/report/eway-bills')}>e-Way Bills</button> keeps the list.</span></li>
+        </ol>
+        <Button small icon={ExternalLink} onClick={() => void api.eway.openPortal().catch((e) => toast.error(errorText(e)))}>Open the portal</Button>
+      </Card>
+      <Card title="Good to know">
+        <ul className="notes big">
+          <li>The file has the format the portal published on 23-11-2026 (version {EWAY_FORMAT}). The software does not sign in or send anything by itself.</li>
+          <li>If your turnover has been above ₹5 crore in any year, e-Invoice applies to you. The portal then refuses this file for sales to registered buyers, and you make both together on the e-Invoice portal.</li>
+          <li>An e-Way bill cannot be edited. Within 24 hours you can cancel it on the portal and make a new one.</li>
+        </ul>
+      </Card>
+      {f.bar}
+    </>
+  );
+}
+
 /* ------------------------------ Auditor ------------------------------ */
 
 function AuditorTab() {
@@ -623,7 +665,7 @@ function HelpTab() {
           <li><b>Cancel or delete?</b> If the customer has seen the invoice, cancel it. Its number stays on record, which GST expects. Delete only mistakes that were never sent.</li>
           <li><b>CGST + SGST or IGST?</b> This follows the Bill to state, even if the goods are delivered to another state.</li>
           <li><b>Gross profit looks too high?</b> Check that every purchase bill is entered, and that your items have opening stock.</li>
-          <li><b>e-Invoice and e-way bill</b> are made on the government portals. Add a reference box for their numbers if you want to print them.</li>
+          <li><b>e-Way bill:</b> open the invoice and make the file for the government portal. <b>e-Invoice</b> is made on its own portal.</li>
         </ul>
       </Card>
       <Card title="About">

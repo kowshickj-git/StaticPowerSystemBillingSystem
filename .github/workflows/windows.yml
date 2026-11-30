@@ -1,11 +1,12 @@
-# Builds the Windows installer on a clean Windows machine, then installs it, uses it and
-# removes it, so that what people download has really been run.
-# A version tag such as v1.1.0 also publishes the installer under Releases.
+# Builds the Windows installer and the Setup ZIP on a clean Windows machine, then sets the
+# software up, uses it and removes it, so that what people download has really been run.
+# A version tag such as v1.2.0 also publishes both under Releases. Branches that start with
+# try/ are built and tested without publishing anything.
 name: Windows build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'try/**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -21,7 +22,7 @@ jobs:
   windows:
     name: Build and test on Windows
     runs-on: windows-2025
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       APP: release/win-unpacked/Static Power System Billing Software.exe
     steps:
@@ -50,16 +51,31 @@ jobs:
           APP_EXE: ${{ github.workspace }}/${{ env.APP }}
       - name: Install it, use it and remove it
         run: node scripts/ci-run.mjs "Installed program" pwsh -NoProfile -File scripts/try-installer.ps1
-      - name: Write the checksum
+      - name: Make the Setup ZIP
+        run: node scripts/ci-run.mjs "Setup ZIP" npm run zip
+      - name: Use the Setup window
         shell: pwsh
         run: |
-          $msi = Get-Item release/*.msi
-          "$((Get-FileHash $msi -Algorithm SHA256).Hash.ToLower())  $($msi.Name)" | Set-Content release/SHA256.txt
+          $folder = Join-Path $env:RUNNER_TEMP 'setup window'
+          New-Item -ItemType Directory -Force $folder | Out-Null
+          & "$env:SystemRoot\System32\tar.exe" -xf (Get-Item release/*-Setup.zip).FullName -C $folder
+          $env:SETUP_DIR = (Get-ChildItem $folder | Select-Object -First 1).FullName
+          node scripts/ci-run.mjs "Setup window" npm run test:setup
+          exit $LASTEXITCODE
+      - name: Set it up from the ZIP, use it and remove it
+        run: node scripts/ci-run.mjs "Setup" pwsh -NoProfile -File scripts/try-setup.ps1
+      - name: Write the checksums
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem release/*.msi, release/*-Setup.zip | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)`n" }
+          Set-Content release/SHA256.txt ($lines -join '') -NoNewline
+          Get-Content release/SHA256.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installer
           path: |
             release/*.msi
+            release/*-Setup.zip
             release/SHA256.txt
           if-no-files-found: error
           compression-level: 0
@@ -87,5 +103,6 @@ jobs:
           set -eu
           version="$(node -p "require('./package.json').version")"
           test "$GITHUB_REF_NAME" = "v$version" || { echo "::error::The tag $GITHUB_REF_NAME does not match version $version in package.json"; exit 1; }
-          gh release create "$GITHUB_REF_NAME" installer/*.msi installer/SHA256.txt --verify-tag \
+          (cd installer && sha256sum --check SHA256.txt)
+          gh release create "$GITHUB_REF_NAME" installer/*-Setup.zip installer/*.msi installer/SHA256.txt --verify-tag \
             --title "Static Power System Billing Software $version" --notes-file .github/release-notes.md

@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fyOf, isISODate, shiftFy, today, type FY, type ISODate } from '@shared/dates';
+import { EWAY_PORTAL, type EwayDetails } from '@shared/eway';
 import { inr } from '@shared/money';
 import { reportHtml, type CopyKind } from '@shared/print';
 import type { Company, Preferences, ReportParams, Template, VoucherFilter, VoucherInput, VoucherType } from '@shared/types';
@@ -15,6 +16,7 @@ import { listAudit } from './services/audit';
 import { autoBackup, backupFolders, fullBackup, lastBackupAt, listBackups, stampNow } from './services/backup';
 import { dashboard, fundsOverview, reconciliation, setCleared } from './services/dashboard';
 import { addAttachments, attachmentFile, ATTACHMENT_EXTENSIONS, freePath, removeAttachment, removeStored, writeSafely } from './services/files';
+import { clearEwayNumber, ewayFilePath, ewayView, makeEwayFile, saveEwayDetails, setEwayNumber, skipEway } from './services/eway';
 import { gstEntryPreview, postGstEntry } from './services/gstEntry';
 import { importTemplate, runImport } from './services/importer';
 import {
@@ -168,6 +170,22 @@ export function createApi(companies: Companies, printer: Printer, desk: Desktop)
       applyCredit: (creditId: number, billId: number, amount: number) => applyCredit(db(), creditId, billId, amount),
       removeAllocation: (creditId: number, billId: number | null) => removeAllocation(db(), creditId, billId),
       history: (id: number) => listAudit(db(), { entity: 'voucher', entityId: id, limit: 100 }),
+    },
+
+    eway: {
+      view: (id: number) => ewayView(db(), id),
+      save: (id: number, details: EwayDetails) => saveEwayDetails(db(), id, details),
+      /** One file for the government portal, from every document that is ready. */
+      makeFile: (ids: number[]) => {
+        const result = makeEwayFile(db(), exportRoot(session()), ids);
+        if (result.file) remember(result.file);
+        return result;
+      },
+      setNumber: (id: number, input: { number: string; madeOn: ISODate | ''; validTo: ISODate | '' }) => setEwayNumber(db(), id, input),
+      clearNumber: (id: number) => clearEwayNumber(db(), id),
+      skip: (id: number, reason: string) => skipEway(db(), id, reason),
+      showFile: (id: number) => desk.reveal(ewayFilePath(db(), id)),
+      openPortal: () => desk.openUrl(EWAY_PORTAL),
     },
 
     files: {

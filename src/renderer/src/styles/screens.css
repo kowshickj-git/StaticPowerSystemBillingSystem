@@ -197,3 +197,16 @@ details { margin-top: 12px } summary { cursor: pointer; color: var(--ink-2) } de
 .welcome-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start }
 .welcome-save { display: flex; justify-content: flex-end; margin-top: 16px }
 .welcome-note { padding: 0 4px; font-size: 12.5px }
+
+/* ------------------------------ e-Way bill ------------------------------ */
+
+.eway-card .notice { margin: 10px 0 0 } .eway-no { font-size: 19px; font-weight: 600; letter-spacing: .02em; margin-bottom: 8px; user-select: text }
+.eway-form > .notice { margin: 0 0 14px } .eway-form .form-title { margin: 4px 0 8px } .eway-form .form-title .quiet { font-weight: 400; margin-left: 6px }
+.eway-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 12px 0 16px }
+.eway-place { padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card-2); overflow-wrap: anywhere }
+.eway-check { margin-top: 14px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line) }
+.eway-check h3 { display: flex; align-items: center; gap: 8px; font: 600 13.5px/1.4 var(--display) } .eway-check ul { display: grid; gap: 3px; margin-top: 6px; padding-left: 18px; list-style: disc } .eway-check .warnings { list-style: none; padding: 0; color: var(--warn) } .eway-check p { margin-top: 6px }
+.eway-check.todo { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, transparent) } .eway-check.todo h3 { color: var(--warn) }
+.eway-check.ready { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 30%, transparent) } .eway-check.ready h3 { color: var(--good) }
+.eway-file { overflow-wrap: anywhere } .how li > span { flex: 1 } .how li .btn { flex: none }
+.eway-hint { margin: -4px 0 14px } .eway-failed .cell-2 { flex: 1; min-width: 0; max-width: none } .eway-failed small { white-space: normal; overflow: visible }

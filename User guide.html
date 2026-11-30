@@ -25,14 +25,28 @@
 <body>
 <main>
 <h1>Static Power System Billing Software</h1>
-<p class="soft">User guide, version 1.1</p>
+<p class="soft">User guide, version 1.2</p>
+
+<h2>Set it up on a computer</h2>
+<p>You need one file, the <b>Setup ZIP</b>. You can send it to any computer with Windows 10 or 11 (64-bit) by pen drive, Google Drive or WhatsApp. Setting up needs no internet and no administrator password.</p>
+<ol>
+  <li>Right-click the ZIP file and choose <b>Properties</b>. If there is an <b>Unblock</b> box at the bottom, tick it and press <b>OK</b>. Windows adds that box to files from the internet, email or WhatsApp. Tick it only if you know who sent you the file.</li>
+  <li>Right-click the ZIP file and choose <b>Extract All</b>.</li>
+  <li>Open the new folder, double-click <b>Setup</b>, and press <b>Set up</b>. The icon comes on the desktop.</li>
+</ol>
+<ul>
+  <li><b>If Windows shows a warning:</b> the software does not have a paid signature yet, so Windows does not know its maker. Choose <b>More info &gt; Run anyway</b>.</li>
+  <li><b>If Smart App Control is on</b> (some Windows 11 computers), Windows blocks the normal version. Setup says so, and you can choose the <b>local version</b>. It is the same software with the same books.</li>
+  <li><b>To update or repair it,</b> close the software and open Setup from the newer ZIP.</li>
+  <li><b>To remove it:</b> Windows <b>Settings &gt; Apps &gt; Installed apps</b>. Your books are kept.</li>
+</ul>
 
 <h2>Open the software</h2>
 <ul>
-  <li><b>Installed version:</b> open <b>Static Power System Billing Software</b> from the desktop or the Start menu.</li>
-  <li><b>Local version:</b> double-click <b>Start Billing Software</b> in the software's folder. For a desktop icon, right-click that file and choose <b>Show more options &gt; Send to &gt; Desktop (create shortcut)</b>. After an update it prepares itself once, which takes a few seconds.</li>
+  <li>Open <b>Static Power System Billing Software</b> from the desktop or the Start menu.</li>
+  <li><b>From the project folder,</b> without setting it up: double-click <b>Start Billing Software</b> in it. After an update it prepares itself once, which takes a few seconds.</li>
 </ul>
-<p>Both use the same books, so you can change from one to the other at any time.</p>
+<p>All of them use the same books on one computer. <b>Two computers do not share books,</b> so enter new invoices on one computer only. Otherwise both would use the same invoice numbers.</p>
 
 <h2>On a new computer</h2>
 <p>The <b>Welcome</b> page appears once. Choose one of these:</p>
@@ -84,6 +98,16 @@
   <li><b>A quotation, proforma or challan</b> becomes an invoice from its <b>More (...)</b> menu.</li>
 </ul>
 
+<h2>e-Way bills</h2>
+<ul>
+  <li><b>When:</b> the invoice page tells you, and the Dashboard reminds you. Usually it is for goods above ₹50,000 going to another state, or above ₹1,00,000 inside Tamil Nadu, with GST. Change the limits in <b>Settings &gt; e-Way bill</b>.</li>
+  <li><b>Make the file:</b> on the invoice or challan, press <b>Make the e-Way bill file</b>. Addresses and PIN codes are filled in. Add the vehicle number or the transporter's ID. It lists anything missing or wrong, going by the rules the portal publishes.</li>
+  <li><b>Upload it:</b> press <b>Open the portal</b> and sign in (the portal sends an OTP). Choose <b>e-Waybill &gt; Generate Bulk</b>, pick the file, and press <b>Upload</b>. Check the line on the screen, then press <b>Generate</b>. Nothing is created before you press Generate.</li>
+  <li><b>Enter the number</b> the portal gives. It prints on the invoice and appears in <b>Reports &gt; e-Way Bills</b> and in the auditor pack.</li>
+  <li><b>Several at once:</b> tick them in the list and press <b>e-Way bill file</b>.</li>
+  <li><b>A mistake:</b> an e-Way bill cannot be edited. Within 24 hours, cancel it on the portal, press <b>Cancelled on the portal</b> here, and make a new one.</li>
+</ul>
+
 <h2>Templates, logo and signature</h2>
 <ul>
   <li><b>Invoice templates</b> has six designs. The first one, Classic, follows your own invoice.</li>
@@ -115,7 +139,8 @@
 <div class="note">
   <ul>
     <li><b>GST reports are working papers.</b> Check them, and match purchases with GSTR-2B, before filing.</li>
-    <li><b>e-Invoices and e-way bills</b> are made on the government portals, not here.</li>
+    <li><b>e-Way bill files</b> follow the format the portal published on 23-11-2026, but have not been tried on the portal itself. Before your first <b>Generate</b>, compare every field on the screen. Limits and rules change, so ask your auditor if you are not sure.</li>
+    <li><b>e-Invoices</b> are made on the government portal, not here. If your turnover has been above ₹5 crore in any year, e-Way bills for registered buyers are made there too.</li>
     <li><b>Tally files</b> have not been tried in Tally itself. Ask your auditor to import them into a copy of the company first.</li>
     <li><b>Gross profit</b> is only right when every purchase bill and the opening stock are entered.</li>
   </ul>

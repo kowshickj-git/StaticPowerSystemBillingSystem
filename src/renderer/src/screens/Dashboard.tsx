@@ -1,6 +1,6 @@
 import { CheckCircle2, Circle, FileSpreadsheet, FileText, Plus, TriangleAlert, X } from 'lucide-react';
 import { useState } from 'react';
-import { formatDate, formatDateLong, fyRange } from '@shared/dates';
+import { addDays, formatDate, formatDateLong, fyRange } from '@shared/dates';
 import { inr, inr0, inrShort, money, qtyText } from '@shared/money';
 import { api, errorText } from '../lib/api';
 import { exportReport } from '../lib/exports';
@@ -35,6 +35,13 @@ export function Dashboard() {
     noCosts && { text: 'Gross profit is the same as sales because no purchases are entered yet. Add your purchase bills and opening stock to see the real profit.', label: 'Add a purchase bill', run: () => void go('/new/purchase') },
     d.negativeStock > 0 && { text: `${d.negativeStock} item${d.negativeStock === 1 ? ' was' : 's were'} sold without a purchase entry, so gross profit may look too high.`, label: 'Show items', run: () => void go(to('/items', { show: 'low' })) },
     ...masters.ledgers.filter((l) => l.grp === 'cash' && l.balance < 0).map((l) => ({ text: `${l.name} is at ${inr(l.balance)}, but cash cannot be below zero. An entry or opening balance may be missing.`, label: 'Show it', run: () => void go('/funds') })),
+    d.ewayDue.length > 0 && {
+      text: d.ewayDue.length === 1
+        ? `${d.ewayDue[0].number} for ${d.ewayDue[0].name}: goods worth ${inr0(d.ewayDue[0].value)} need an e-Way bill before they leave.`
+        : `${d.ewayDue.length} documents have goods that need an e-Way bill before they leave.`,
+      label: d.ewayDue.length === 1 ? 'Open it' : 'Show them',
+      run: () => void go(d.ewayDue.length === 1 ? `/view/${d.ewayDue[0].id}` : to('/report/eway-bills', { from: addDays(state.today, -7), to: state.today })),
+    },
     d.missingBills > 0 && { text: `${d.missingBills} purchase or expense entr${d.missingBills === 1 ? 'y has' : 'ies have'} no bill attached for the auditor.`, label: 'Show them', run: open('missing-bills') },
   ].filter((a) => !!a);
 

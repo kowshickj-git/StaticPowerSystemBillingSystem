@@ -2,6 +2,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, sess
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { EWAY_PORTAL } from '@shared/eway';
 import { createApi, type Desktop } from './api';
 import { Companies } from './companies';
 import { AppError } from './db';
@@ -75,7 +76,7 @@ const desktop: Desktop = {
   },
   reveal: (target) => shell.showItemInFolder(target),
   async openUrl(url) {
-    if (!/^(https:\/\/wa\.me\/|mailto:)/.test(url)) throw new AppError('This link is not allowed.');
+    if (!/^(https:\/\/wa\.me\/|mailto:)/.test(url) && url !== EWAY_PORTAL) throw new AppError('This link is not allowed.');
     await shell.openExternal(url);
   },
   copyFile: copyFileToClipboard,

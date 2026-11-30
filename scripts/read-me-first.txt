@@ -1,0 +1,47 @@
+STATIC POWER SYSTEM BILLING SOFTWARE {version}
+
+
+SET IT UP ON A LAPTOP
+
+For Windows 10 or 11 (64-bit). No internet and no administrator password are needed.
+
+1. Before unpacking, right-click the ZIP file and choose Properties. If there is
+   an "Unblock" box at the bottom, tick it and press OK. Windows adds that box to
+   files that came from the internet, email or WhatsApp. Tick it only if you know
+   who sent you the ZIP file.
+2. Right-click the ZIP file and choose Extract All.
+3. Open the new folder and double-click Setup.
+4. Press "Set up". The software's icon comes on the desktop.
+
+You can delete the ZIP file and the unpacked folder afterwards.
+
+
+IF WINDOWS STOPS IT
+
+- "Windows protected your PC": choose More info, then Run anyway. The software
+  does not have a paid signature yet, so Windows does not know its maker.
+- "Smart App Control blocked...": do step 1 (Unblock), then unpack it again.
+  Setup then explains the choice you have.
+- "Please unpack the whole ZIP file first": do steps 2 and 3.
+
+
+YOUR BOOKS
+
+- They stay on the laptop. Nothing is sent anywhere.
+- To bring them from another computer: there, open Settings > Backup and restore
+  and make a full backup. On this laptop, choose that file on the Welcome page.
+- Enter new invoices on one computer only. Two computers do not share books, so
+  both would use the same invoice numbers.
+- Updating or removing the software never removes the books.
+
+
+WHAT IS IN THIS FOLDER
+
+  Setup            Sets up, updates or repairs the software
+  User guide       How to use it
+  setup            The installer and the Setup window's files
+  project          The whole project: the source code, the built software and
+                   Electron, ready to run. "Start Billing Software" in it opens
+                   the software without setting it up.
+
+To remove the software: Settings > Apps > Installed apps.

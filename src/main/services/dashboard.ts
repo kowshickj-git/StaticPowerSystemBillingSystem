@@ -3,6 +3,7 @@ import type { Paise } from '@shared/money';
 import type { Dashboard, FundsOverview, MonthRow, VoucherSummary, VoucherType } from '@shared/types';
 import { AppError, type Db } from '../db';
 import { fundsBalanceAt, moneyFlows, monthlyFigures, outstanding, profitAndLoss } from './books';
+import { ewayDue } from './eway';
 import { listItems, listLedgers } from './masters';
 import { getCompany, getPrefs, readSetting } from './settings';
 import { stockValuesAt } from './stock';
@@ -78,6 +79,7 @@ export function dashboard(db: Db, fy: FY, backupAt: string | null, on: ISODate =
     negativeStock: items.filter((i) => i.qty < 0).length,
     missingBills: db.value<number>(`SELECT COUNT(*) FROM vouchers v WHERE v.status = 'active' AND v.type IN ('purchase', 'expense') AND v.date BETWEEN ? AND ?
       AND NOT EXISTS (SELECT 1 FROM attachments a WHERE a.voucherId = v.id)`, from, to),
+    ewayDue: fy === fyOf(on) ? ewayDue(db, on) : [],
     setup: {
       signature: !!(company.signature || company.stamp), logo: !!company.logo,
       openingBalances: db.value<number>('SELECT COUNT(*) FROM ledgers WHERE opening <> 0') > 0,

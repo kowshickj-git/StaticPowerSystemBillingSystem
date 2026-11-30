@@ -25,7 +25,7 @@ export function sampleBooks(db: Db): Db {
     const bank = saveLedger(db, { name: 'Example Bank', grp: 'bank', accountName: SAMPLE.name, bankName: 'EXAMPLE BANK', accountNo: '000000000000', ifsc: 'EXMP0000001', branch: 'GUINDY' });
     const prefs = savePrefs(db, { invoiceBankId: bank.id });
     const shipTo = { name: 'Example Hospital', address: 'Stores Department\n2, Example Road', city: 'Puducherry', pincode: '605001', stateCode: '34', gstin: '', phone: '' };
-    const buyer = saveParty(db, { name: 'EXAMPLE BUYERS', kind: 'customer', gstin: BUYER, address: '3, Example Nagar', city: 'Salem', shipping: [shipTo] });
+    const buyer = saveParty(db, { name: 'EXAMPLE BUYERS', kind: 'customer', gstin: BUYER, address: '3, Example Nagar', city: 'Salem', pincode: '636001', shipping: [shipTo] });
     const item = saveItem(db, { name: '6kVA/192V Online UPS', hsn: '8504', unit: 'nos', saleRate: 45000, gstRate: 18, trackStock: false });
     saveVoucher(db, {
       type: 'invoice', number: 'SPS/26-27/75', date: '2026-10-06', partyId: buyer.id, shipTo,

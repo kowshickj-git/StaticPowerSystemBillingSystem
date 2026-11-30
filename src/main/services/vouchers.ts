@@ -13,6 +13,7 @@ import { AppError, type Db, type Row } from '../db';
 import { aboutSql } from '../schema';
 import { audit, diff } from './audit';
 import { cleanAddress, getParty, systemLedger } from './masters';
+import { readEway } from './ewayRecords';
 import { getCompany, getPrefs, nextNumber, seqOf } from './settings';
 
 const FUND_GROUPS: GroupCode[] = ['cash', 'bank', 'bank_od'];
@@ -490,6 +491,7 @@ function describe(v: Voucher): Record<string, string> {
   if (v.tds) out.TDS = money(v.tds);
   if (v.discount) out['Settlement discount'] = money(v.discount);
   if (v.type === 'journal') out.Entries = v.entries.map((e) => `${e.ledgerName} ${e.debit ? `Dr ${money(e.debit)}` : `Cr ${money(e.credit)}`}`).join('; ');
+  if (v.eway?.number) out['e-Way bill no.'] = v.eway.number;
   if (v.allocations.length) out['Adjusted against'] = v.allocations.map((a) => `${a.againstNumber} ${money(a.amount)}`).join('; ');
   return out;
 }
@@ -734,6 +736,7 @@ export function getVoucher(db: Db, id: number): Voucher {
     settledBy: db.all(`${ALLOC_SQL} WHERE a.againstId = ? AND v.status = 'active' ORDER BY v.date, a.id`, id) as unknown as AllocationRow[],
     links,
     files: db.all('SELECT id, voucherId, name, mime, size, addedAt FROM attachments WHERE voucherId = ? ORDER BY id', id) as unknown as Attachment[],
+    eway: readEway(db, id),
     createdAt: r.createdAt, cancelReason: r.cancelReason,
   };
 }

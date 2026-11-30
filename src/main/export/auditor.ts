@@ -88,7 +88,7 @@ export function packPreview(db: Db, from: ISODate, until: ISODate): PackPreview 
 /** The reports in the books workbook, in the order an auditor reads them. */
 const BOOK: string[] = [
   'profit-loss', 'balance-sheet', 'trial-balance', 'monthly-summary', 'sales-register', 'purchase-register', 'expense-register', 'cash-bank-book', 'money-flow',
-  'day-book', 'entries', 'receivables', 'payables', 'itc-register', 'tds-register', 'customer-sales', 'item-sales', 'stock-summary', 'document-numbers', 'missing-bills', 'edit-log',
+  'day-book', 'entries', 'receivables', 'payables', 'itc-register', 'tds-register', 'eway-bills', 'customer-sales', 'item-sales', 'stock-summary', 'document-numbers', 'missing-bills', 'edit-log',
 ];
 
 async function booksWorkbook(db: Db, from: ISODate, to: ISODate): Promise<Buffer> {

@@ -3,6 +3,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatDate, formatDateLong } from '@shared/dates';
+import { EWAY_DOCS, ewayNumberText } from '@shared/eway';
 import { inr } from '@shared/money';
 import type { CopyKind } from '@shared/print';
 import type { AuditEntry, OpenCredit, Voucher, VoucherType } from '@shared/types';
@@ -15,6 +16,7 @@ import { ask, askText, toast } from '../ui/dialogs';
 import { Button, Card, cx, Empty, IconButton, Loading, Menu, Notice, Page, Select, StatusPill } from '../ui/kit';
 import { PagePreview } from '../ui/preview';
 import { Attachments } from './DocEditor';
+import { EwayCard } from './Eway';
 import { EntryDialog, type EntryRequest } from './Money';
 
 type CopySet = 'original' | 'duplicate' | 'triplicate' | 'all' | 'none';
@@ -100,6 +102,7 @@ function View({ v, route }: { v: Voucher; route: Route }) {
           <p>This removes it from your accounts and stock{v.files.length ? `, along with ${v.files.length} attached file${v.files.length === 1 ? '' : 's'}` : ''}. It cannot be undone. The Edit Log keeps a record.</p>
           {series && <p>If the customer has already received it, choose Cancel instead. GST expects {what} numbers without gaps.</p>}
           {v.settledBy.length > 0 && <p>{inr(v.settled)} already adjusted against it will become an advance.</p>}
+          {v.eway?.number && <p>It has e-Way bill {ewayNumberText(v.eway.number)}. If the goods did not move, cancel that on the portal too, within 24 hours of making it.</p>}
         </>
       ),
     });
@@ -164,6 +167,7 @@ function View({ v, route }: { v: Voucher; route: Route }) {
 
         <div className="view-side">
           {meta.settles && !cancelled && <Payments v={v} onPay={setEntry} />}
+          {EWAY_DOCS.includes(v.type) && <EwayCard v={v} />}
           {(v.type === 'receipt' || v.type === 'payment' || v.type === 'credit_note' || v.type === 'debit_note') && !cancelled && v.partyId && <Adjusted v={v} />}
           {!meta.settles && !meta.posts && converts.length > 0 && !v.converted && (
             <Card title="Next step"><div className="stack">{converts.map((t) => <Button key={t} icon={FileOutput} onClick={() => void go(to(`/new/${t}`, { from: v.id }))}>Make {/^[aeio]/i.test(VOUCHERS[t].label) ? 'an' : 'a'} {VOUCHERS[t].label.toLowerCase()}</Button>)}</div></Card>

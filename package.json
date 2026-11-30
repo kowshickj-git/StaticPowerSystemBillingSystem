@@ -1,7 +1,7 @@
 {
   "name": "static-power-system-billing-software",
   "productName": "Static Power System Billing Software",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "GST billing, accounts, stock and auditor reporting for Static Power Systems",
   "author": "Static Power Systems",
   "private": true,
@@ -14,6 +14,8 @@
     "icon": "electron scripts/make-icon.cjs",
     "check-private": "node scripts/check-private.mjs",
     "dist": "node scripts/build.mjs && electron-builder --win --publish never",
+    "zip": "node scripts/make-zip.mjs",
+    "test:setup": "node tests/setup.e2e.mjs",
     "test:app": "node scripts/build.mjs && node tests/app.e2e.mjs"
   },
   "license": "UNLICENSED",

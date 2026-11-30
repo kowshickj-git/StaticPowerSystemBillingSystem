@@ -1,6 +1,7 @@
 import qrcode from 'qrcode-generator';
 import { computeDoc, type DocTotals } from '../calc';
 import { formatDate, type ISODate } from '../dates';
+import { ewayNumberText } from '../eway';
 import { isZeroRated, posLabel, stateName, stateTaxLabel, SUPPLY_TYPES, taxModeFor, type SupplyType, type TaxMode } from '../gst';
 import { money, qtyText, rateText } from '../money';
 import type { AddressBlock, Company, DocLine, Ledger, Preferences, RefValue, Template, TemplateConfig, VoucherType } from '../types';
@@ -33,6 +34,8 @@ export interface PrintableDoc {
   refNo: string;
   refDate: ISODate | null;
   against: { number: string; date: ISODate } | null;
+  /** Printed once the portal has given the number. */
+  eway?: { number: string; vehicleNo: string } | null;
 }
 
 export interface PrintSource {
@@ -174,7 +177,13 @@ export function buildPrintModel(src: PrintSource): PrintModel {
   if (doc.type === 'purchase') addRef('Supplier Bill No.', doc.refNo ? `${doc.refNo}${doc.refDate ? ` dated ${formatDate(doc.refDate)}` : ''}` : '');
   if ((doc.type === 'quotation' || doc.type === 'proforma') && doc.dueDate) addRef('Valid Until', formatDate(doc.dueDate));
   if (doc.type === 'invoice' && show.dueDate && doc.dueDate) addRef('Due Date', formatDate(doc.dueDate));
-  for (const r of doc.refs) if (r.value || show.emptyRefs) refs.push({ label: r.label, value: r.value });
+  // The e-Way bill fills in its own boxes, or adds one if there is none.
+  const known: Record<string, string> = doc.eway?.number ? { ewayBill: ewayNumberText(doc.eway.number), vehicleNo: doc.eway.vehicleNo } : {};
+  for (const r of doc.refs) {
+    const value = r.value || known[r.id] || '';
+    if (value || show.emptyRefs) refs.push({ label: r.label, value });
+  }
+  if (known.ewayBill && !doc.refs.some((r) => r.id === 'ewayBill')) refs.push({ label: 'e-Way Bill No.', value: known.ewayBill });
   // Interstate tax invoices must state the place of supply (rule 46), whatever the template says.
   if (isSales && (show.placeOfSupply || mode === 'inter')) addRef('Place of Supply', posLabel(pos));
   if (doc.reverseCharge) addRef('Reverse Charge', 'Yes');

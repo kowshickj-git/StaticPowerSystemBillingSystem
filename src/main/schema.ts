@@ -224,6 +224,23 @@ const MIGRATIONS: string[] = [
     FROM allocations a JOIN vouchers v ON v.id = a.voucherId
     WHERE v.status = 'active';
   `,
+
+  // Version 2 (1.2.0): e-Way bills.
+  `
+  CREATE TABLE ewayBills (
+    voucherId INTEGER PRIMARY KEY REFERENCES vouchers(id) ON DELETE CASCADE,
+    details TEXT NOT NULL DEFAULT '',
+    fileAt TEXT,
+    file TEXT NOT NULL DEFAULT '',
+    stamp TEXT NOT NULL DEFAULT '',
+    number TEXT NOT NULL DEFAULT '',
+    madeOn TEXT,
+    validTo TEXT,
+    skip TEXT NOT NULL DEFAULT '',
+    updatedAt TEXT NOT NULL
+  );
+  CREATE UNIQUE INDEX uxEwayNumber ON ewayBills(number) WHERE number <> '';
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

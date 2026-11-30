@@ -1,5 +1,6 @@
 import type { GroupCode, SystemCode } from './accounts';
 import type { ISODate, FY } from './dates';
+import type { EwayRecord } from './eway';
 import type { SupplyType, TaxMode } from './gst';
 import type { Paise } from './money';
 
@@ -76,6 +77,11 @@ export interface Preferences {
   hideGettingStarted: boolean;
   signCert: string;
   signAlways: boolean;
+  /** Reminds on the dashboard when goods are about to leave without an e-Way bill. */
+  ewayRemind: boolean;
+  /** e-Way bill limits. 0 = the usual limit. */
+  ewayInside: Paise;
+  ewayOutside: Paise;
 }
 
 export interface Ledger {
@@ -302,6 +308,8 @@ export interface Voucher extends VoucherSummary {
   settledBy: AllocationRow[];
   links: LinkedDoc[];
   files: Attachment[];
+  /** Invoices and challans: the e-Way bill that goes with them. */
+  eway: EwayRecord | null;
   createdAt: string;
   cancelReason: string;
 }
@@ -470,6 +478,8 @@ export interface Dashboard {
   lowStock: { id: number; name: string; qty: number; reorderLevel: number; unit: string }[];
   negativeStock: number;
   missingBills: number;
+  /** Goods that may be about to leave without an e-Way bill. */
+  ewayDue: { id: number; number: string; name: string; value: Paise; state: string }[];
   setup: { signature: boolean; logo: boolean; openingBalances: boolean; numberChecked: boolean; auditor: boolean; backupAt: string | null };
 }
 

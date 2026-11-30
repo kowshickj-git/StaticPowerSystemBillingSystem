@@ -400,7 +400,7 @@ input[type=range] { width: 100%; accent-color: var(--brand); margin: 6px 0 }
 @keyframes rise { from { opacity: 0; transform: translateY(10px) } }
 @keyframes drop { from { opacity: 0; transform: translateY(-10px) } }
 @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
-.backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 60px 20px 20px; background: rgb(12 16 38 / .45); animation: fade .14s; -webkit-app-region: no-drag }
+.backdrop { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 60px 20px 20px; background: rgb(12 16 38 / .45); animation: fade .14s; -webkit-app-region: no-drag }
 .backdrop.side { place-items: stretch end; padding: 46px 0 0 }
 .backdrop.top { place-items: start center; padding-top: 70px }
 .dialog { display: flex; flex-direction: column; max-width: 100%; max-height: 100%; background: var(--card); border-radius: 14px; box-shadow: var(--float); animation: rise .18s; outline: none; min-height: 0 }

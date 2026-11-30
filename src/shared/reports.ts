@@ -38,6 +38,7 @@ export const REPORTS: ReportInfo[] = [
   { id: 'gstr1', title: 'GSTR-1 (Sales)', group: 'GST and TDS', about: 'B2B, B2C, credit notes, HSN and document tables' },
   { id: 'gstr3b', title: 'GSTR-3B (Summary)', group: 'GST and TDS', about: 'Output tax, input credit and the tax to pay' },
   { id: 'itc-register', title: 'Input Tax Credit', group: 'GST and TDS', about: 'Supplier bills to match with GSTR-2B' },
+  { id: 'eway-bills', title: 'e-Way Bills', group: 'GST and TDS', about: 'Which invoices and challans need one, and their numbers' },
   { id: 'tds-register', title: 'TDS', group: 'GST and TDS', about: 'TDS customers deducted, to match with Form 26AS' },
 
   { id: 'stock-summary', title: 'Stock Summary', group: 'Stock', about: 'Quantity and value of each item' },

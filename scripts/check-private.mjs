@@ -24,7 +24,8 @@ const MADE_UP = /^\d\d(AAAAA\d{4}A|AAAPA0000A|BBBPB1111B|AAPFU0939F)/;
 const PATTERNS = [
   ['GSTIN', /\b\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]\b/gi, (m) => MADE_UP.test(m.toUpperCase())],
   ['IFSC code', /\b[A-Z]{4}0[A-Z0-9]{6}\b/g, (m) => /^(DEMO|EXMP)0/.test(m)],
-  ['long number', /(?<![\w.])\d{11,18}(?![\w.])/g, (m) => /^0+$/.test(m) || ['919876543210', '99998999999000'].includes(m)],
+  // Made-up e-Way bill numbers in the tests start 1234567890 or with one digit repeated.
+  ['long number', /(?<![\w.])\d{11,18}(?![\w.])/g, (m) => /^0+$|^1234567890|^(\d)\1{3}/.test(m) || ['919876543210', '99998999999000'].includes(m)],
   ['phone number', /(?<![\w.])(?:\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?![\w.])/g, (m) => ['9800000000', '9876543210'].includes(m.replace(/\D/g, '').slice(-10))],
   ['email address', /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi, (m) => /@example\.com$|^noreply@anthropic\.com$/i.test(m)],
   ['folder on a computer', /[A-Z]:\\{1,2}Users\\{1,2}[\w.-]+/gi, () => false],
