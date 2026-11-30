@@ -8,8 +8,10 @@ $root = Split-Path $PSScriptRoot -Parent
 $msi = Get-Item (Join-Path $root 'release\*.msi')
 $version = (Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).version
 
+$script:passed = 0
 function Assert-That([bool]$ok, [string]$what) {
   if (-not $ok) { throw "FAILED: $what" }
+  $script:passed++
   Write-Host "ok   $what"
 }
 function Invoke-Msi([string]$action, [string]$target) {
@@ -55,7 +57,7 @@ $info = (Get-Item $exe).VersionInfo
 Assert-That ($info.ProductName -eq $name -and $info.ProductVersion -like "$version*") "the program says $($info.ProductName) $($info.ProductVersion)"
 $folder = Split-Path $exe
 foreach ($file in 'LICENSES.libraries.txt', 'LICENSES.chromium.html', 'LICENSE.electron.txt', 'resources\app.asar') { Assert-That (Test-Path (Join-Path $folder $file)) "$file is included" }
-Write-Host "     installed size: $([math]::Round((Get-ChildItem $folder -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)) MB, installer: $([math]::Round($msi.Length / 1MB)) MB"
+$size = [math]::Round((Get-ChildItem $folder -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
 
 # Open it the way the shortcut does, and wait for its window.
 $env:SPS_DATA_DIR = Join-Path $env:RUNNER_TEMP 'shortcut data'
@@ -63,7 +65,8 @@ $env:SPS_DOCS_DIR = Join-Path $env:RUNNER_TEMP 'shortcut docs'
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $p = Start-Process $exe -PassThru
 do { Start-Sleep -Milliseconds 100; $p.Refresh() } until ($p.HasExited -or $p.MainWindowHandle -ne 0 -or $watch.Elapsed.TotalSeconds -gt 60)
-Assert-That (-not $p.HasExited -and $p.MainWindowTitle -eq $name) "its window opens ($([math]::Round($watch.Elapsed.TotalSeconds, 1)) s)"
+$opened = [math]::Round($watch.Elapsed.TotalSeconds, 1)
+Assert-That (-not $p.HasExited -and $p.MainWindowTitle -eq $name) "its window opens ($opened s)"
 [void]$p.CloseMainWindow()
 Assert-That ($p.WaitForExit(20000)) 'it closes by itself when asked'
 Assert-That (-not (Test-Path (Join-Path $env:SPS_DATA_DIR 'error.log'))) 'it wrote no errors'
@@ -96,4 +99,4 @@ Assert-That (@(Find-Shortcut).Count -eq 0) 'its shortcuts are gone'
 Assert-That (-not (Test-Path $exe)) 'its program files are gone'
 Assert-That ((Get-Content $marker) -eq 'This stands for the books.') 'the books are still there'
 Remove-Item $data -Recurse -Force
-Write-Host "`nThe installer works: installed, used, installed again and removed."
+Write-Host "`nThe installer works: $script:passed checks passed. Installed, used, installed again and removed, books kept. First window in $opened s, $size MB installed to $folder, installer $([math]::Round($msi.Length / 1MB)) MB."

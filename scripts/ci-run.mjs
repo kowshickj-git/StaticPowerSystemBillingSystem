@@ -1,5 +1,5 @@
 // Runs one step of the GitHub build: node scripts/ci-run.mjs <title> <command...>
-// If it fails, the end of its output is shown on the build's summary page.
+// Its result, or the end of its output if it fails, is shown on the build's summary page.
 import { spawn } from 'node:child_process';
 
 const [title, ...command] = process.argv.slice(2);
@@ -13,9 +13,9 @@ for (const stream of ['stdout', 'stderr']) {
   });
 }
 child.on('close', (code) => {
-  if (code !== 0) {
-    const text = tail.replace(/\u001b\[[0-9;]*m/g, '').trim().slice(-3500).replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A');
-    console.log(`\n::error title=${title} failed::${text}`);
-  }
+  const text = tail.replace(/\u001b\[[0-9;]*m/g, '').replace(/\r/g, '').trim();
+  const escaped = (s) => s.replace(/%/g, '%25').replace(/\n/g, '%0A');
+  if (code === 0) console.log(`\n::notice title=${title}::${escaped(text.split('\n').pop() || 'Passed')}`);
+  else console.log(`\n::error title=${title} failed::${escaped(text.slice(-3500))}`);
   process.exit(code ?? 1);
 });
