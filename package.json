@@ -1,0 +1,42 @@
+{
+  "name": "static-power-system-billing-software",
+  "productName": "Static Power System Billing Software",
+  "version": "1.1.0",
+  "description": "GST billing, accounts, stock and auditor reporting for Static Power Systems",
+  "author": "Static Power Systems",
+  "private": true,
+  "main": "dist/main/index.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && electron .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node scripts/test.mjs",
+    "icon": "electron scripts/make-icon.cjs",
+    "check-private": "node scripts/check-private.mjs",
+    "dist": "node scripts/build.mjs && electron-builder --win --publish never",
+    "test:app": "node scripts/build.mjs && node tests/app.e2e.mjs"
+  },
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.12",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.84.0",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.65.1",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

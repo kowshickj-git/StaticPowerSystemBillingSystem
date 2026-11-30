@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User guide: Static Power System Billing Software</title>
+<style>
+  :root { --ink: #151a2d; --soft: #4e566e; --line: #dde0ea; --brand: #2f3ca8; --page: #fff; --tint: #f3f4fb; --warn: #fff6e0; --warn-line: #e6b84a }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eef0fa; --soft: #aab2cf; --line: #2c3354; --brand: #a9b4ff; --page: #0f1326; --tint: #181e38; --warn: #2c2512; --warn-line: #8a6a1d } }
+  @media print { :root { --ink: #000; --soft: #333; --line: #bbb; --brand: #2f3ca8; --page: #fff; --tint: #f5f5f8; --warn: #fff; --warn-line: #999 } h2 { break-after: avoid } tr, li { break-inside: avoid } }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, sans-serif }
+  main { max-width: 820px; margin: 0 auto; padding: 36px 20px 64px }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px }
+  h2 { font-size: 19px; margin: 36px 0 8px; color: var(--brand) }
+  p { margin: 8px 0 } .soft { color: var(--soft) }
+  ol, ul { margin: 8px 0; padding-left: 22px } li { margin: 6px 0 }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 } th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line) } th { color: var(--soft); font-weight: 600 }
+  .scroll { overflow-x: auto }
+  kbd { font: 600 13px/1 Consolas, monospace; background: var(--tint); border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; white-space: nowrap }
+  code { font: 14px Consolas, monospace; background: var(--tint); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere }
+  .note { background: var(--warn); border-left: 4px solid var(--warn-line); padding: 10px 14px; border-radius: 6px; margin: 12px 0 }
+</style>
+</head>
+<body>
+<main>
+<h1>Static Power System Billing Software</h1>
+<p class="soft">User guide, version 1.1</p>
+
+<h2>Open the software</h2>
+<ul>
+  <li><b>Installed version:</b> open <b>Static Power System Billing Software</b> from the desktop or the Start menu.</li>
+  <li><b>Local version:</b> double-click <b>Start Billing Software</b> in the software's folder. For a desktop icon, right-click that file and choose <b>Show more options &gt; Send to &gt; Desktop (create shortcut)</b>. After an update it prepares itself once, which takes a few seconds.</li>
+</ul>
+<p>Both use the same books, so you can change from one to the other at any time.</p>
+
+<h2>On a new computer</h2>
+<p>The <b>Welcome</b> page appears once. Choose one of these:</p>
+<ul>
+  <li><b>Your company:</b> fill in the name, GSTIN and address, and press <b>Create my books</b>.</li>
+  <li><b>Choose a backup file:</b> brings everything over from your other computer. Make a full backup there first, in <b>Settings &gt; Backup and restore</b>.</li>
+  <li><b>Open the demo company:</b> made-up data to look around in.</li>
+</ul>
+
+<h2>Before your first invoice</h2>
+<p>The Dashboard has the same list under <b>Set up your books</b>, and ticks off each step.</p>
+<ol>
+  <li><b>Add your bank account</b> in <b>Cash and bank</b>. It prints on your invoices.</li>
+  <li><b>Check the next invoice number</b> in <b>Settings &gt; Invoice numbers</b>. If you have already used it this year, change it before you bill.</li>
+  <li><b>Add your stamp and signature</b> in <b>Settings &gt; Stamp and signature</b>. Use a photo or scan. The paper background is removed for you.</li>
+  <li><b>Add your logo</b> in <b>Settings &gt; Company</b>, if you have one.</li>
+  <li><b>Enter opening balances</b> as on 1 April: <b>Accounts &gt; More &gt; Chart of accounts &gt; Opening balances</b>. Ask your auditor for the figures.</li>
+  <li><b>Bring in this year's earlier invoices and purchase bills</b> with <b>Settings &gt; Import from Excel</b>. Without them the yearly turnover and gross profit are not complete.</li>
+  <li><b>Enter opening stock.</b> Open each item in <b>Items and stock</b>, switch on <b>Keep count of this item</b>, and fill in its quantity and cost.</li>
+  <li><b>Add your auditor's email</b> in <b>Settings &gt; Auditor</b>.</li>
+  <li><b>Choose a second backup folder</b> (Google Drive, OneDrive or a pen drive) in <b>Settings &gt; Backup and restore</b>.</li>
+</ol>
+<p>To practise first, use <b>Settings &gt; Companies &gt; Open a demo company</b>. It has made-up data and does not touch your books.</p>
+
+<h2>Everyday work</h2>
+<div class="scroll"><table>
+  <tr><th>To do this</th><th>Go to</th><th>Key</th></tr>
+  <tr><td>Make an invoice</td><td>Dashboard &gt; New invoice</td><td><kbd>F8</kbd></td></tr>
+  <tr><td>Enter a supplier's bill</td><td>Purchase bills</td><td><kbd>F9</kbd></td></tr>
+  <tr><td>Record money from a customer</td><td>Money received</td><td><kbd>F6</kbd></td></tr>
+  <tr><td>Record money paid to a supplier, or GST paid</td><td>Money paid</td><td><kbd>F5</kbd></td></tr>
+  <tr><td>Enter rent, salary, fuel and other costs</td><td>Expenses</td><td></td></tr>
+  <tr><td>Move money between cash and bank</td><td>Money &gt; More &gt; Transfers</td><td><kbd>F4</kbd></td></tr>
+  <tr><td>Adjustments such as depreciation</td><td>Accounts &gt; More &gt; Journal entries</td><td><kbd>F7</kbd></td></tr>
+  <tr><td>Find anything</td><td>The box at the top</td><td><kbd>Ctrl K</kbd></td></tr>
+  <tr><td>Save</td><td></td><td><kbd>Ctrl S</kbd></td></tr>
+  <tr><td>Make everything bigger, smaller, or normal again</td><td></td><td><kbd>Ctrl +</kbd> <kbd>Ctrl -</kbd> <kbd>Ctrl 0</kbd></td></tr>
+</table></div>
+<p>The <b>Enter</b> key moves to the next box. Amount boxes can add up: <code>1500*2+250</code> becomes 3,250.</p>
+
+<h2>Invoices</h2>
+<ul>
+  <li><b>Filled in for you:</b> the date, the next number, CGST + SGST or IGST, the round-off and the amount in words. You can change the date and number.</li>
+  <li><b>New customer or item:</b> type the name and choose to add it, without leaving the invoice.</li>
+  <li><b>PDF</b> and <b>Excel</b> save with one click. <b>Send</b> opens WhatsApp or email. <b>More (...)</b> has <i>Save as a picture</i>.</li>
+  <li><b>File names</b> are automatic, such as <code>SPS-26-27-101_Customer name_30-11-2026.pdf</code>. Nothing is ever overwritten. Change the style in <b>Settings &gt; File names and folders</b>.</li>
+  <li><b>Where they are:</b> <code>Documents\Static Power System Billing Software</code>, under your company's name, in folders by year and type.</li>
+  <li><b>A wrong invoice:</b> if the customer has seen it, <b>cancel</b> it so that its number stays on record. Delete only one that was never sent.</li>
+  <li><b>A quotation, proforma or challan</b> becomes an invoice from its <b>More (...)</b> menu.</li>
+</ul>
+
+<h2>Templates, logo and signature</h2>
+<ul>
+  <li><b>Invoice templates</b> has six designs. The first one, Classic, follows your own invoice.</li>
+  <li><b>Make a copy</b> of one to give it another logo, company name, colour or font. <b>Use as my usual template</b> makes it the one new invoices use.</li>
+  <li>The boxes at the top of the invoice (Buyer's Ref., Delivery Note and so on) can be added, renamed or deleted with <b>Edit these boxes</b>.</li>
+  <li>If you have a digital signature certificate (DSC), choose it in <b>Settings &gt; Stamp and signature</b>. <b>Try it on one invoice first:</b> it has not been tested with a USB token.</li>
+</ul>
+
+<h2>Accounts and your auditor</h2>
+<ul>
+  <li><b>Dashboard:</b> billing each month, yearly turnover, gross and net profit, who owes you, whom you owe, cash and bank, and GST. Choose the year at the top right.</li>
+  <li><b>Reports:</b> Profit &amp; Loss, Balance Sheet, Trial Balance, registers, ledgers, cash and bank books, GSTR-1, GSTR-3B, TDS, stock and more. Each one saves as Excel or PDF.</li>
+  <li><b>Auditor pack:</b> choose the period, look at <i>Check before sending</i>, and press <b>Make the pack</b>. You get one folder and one ZIP file with the books, GST papers, every invoice and the attached bills. <b>Email it</b> copies the ZIP, so you press <kbd>Ctrl V</kbd> in the email.</li>
+  <li><b>Attach the supplier's bill</b> (photo or PDF) to each purchase and expense. It goes into the pack.</li>
+  <li><b>Match with bank</b> in <b>Cash and bank</b> compares your books with the bank statement.</li>
+  <li><b>When a period is finished,</b> lock it in <b>Settings &gt; Accounting</b>. Every change is kept in the <b>Edit Log</b>, which cannot be altered.</li>
+</ul>
+
+<h2>Keep your books safe</h2>
+<ul>
+  <li>Your data stays on this computer. It leaves only when you send, email or back up a file.</li>
+  <li>The software backs up by itself when it opens and closes, and every hour if something changed.</li>
+  <li><b>Moving to another computer:</b> make a <b>full backup</b> in <b>Settings &gt; Backup and restore</b>, and choose it on the Welcome page of the new one.</li>
+  <li><b>Windows shutting down:</b> if something is not saved, the software asks Windows to wait for you.</li>
+  <li>Removing the software does not remove your books.</li>
+</ul>
+
+<h2>Please know</h2>
+<div class="note">
+  <ul>
+    <li><b>GST reports are working papers.</b> Check them, and match purchases with GSTR-2B, before filing.</li>
+    <li><b>e-Invoices and e-way bills</b> are made on the government portals, not here.</li>
+    <li><b>Tally files</b> have not been tried in Tally itself. Ask your auditor to import them into a copy of the company first.</li>
+    <li><b>Gross profit</b> is only right when every purchase bill and the opening stock are entered.</li>
+  </ul>
+</div>
+</main>
+</body>
+</html>

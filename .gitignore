@@ -1,0 +1,34 @@
+# Everything is ignored unless it is listed here, so an invoice, a stamp or a backup that
+# is saved in this folder can never be uploaded by accident.
+/*
+!/.github/
+!/.gitattributes
+!/.gitignore
+!/build/
+!/docs/
+!/scripts/
+!/src/
+!/tests/
+!/electron-builder.yml
+!/package.json
+!/package-lock.json
+!/README.md
+!/Start Billing Software.cmd
+!/tsconfig.json
+!/User guide.html
+
+# Never, wherever they are.
+*.sqlite*
+*.pdf
+*.xls
+*.xlsx
+*.csv
+*.zip
+*.pfx
+*.p12
+*.pem
+*.key
+*.env
+*.log
+*.msi
+*.exe

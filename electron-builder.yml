@@ -1,0 +1,51 @@
+# Makes the Windows installer in the "release" folder. Run: npm run dist
+appId: com.staticpowersystems.billing
+productName: Static Power System Billing Software
+copyright: Copyright © 2026 Static Power Systems
+
+directories:
+  output: release
+  buildResources: build
+
+# Only the built app goes in. Nothing from the books, tests or source is included.
+files:
+  - dist/**
+  - package.json
+  - "!dist/licenses.txt"
+extraFiles:
+  - from: dist/licenses.txt
+    to: LICENSES.libraries.txt
+npmRebuild: false
+
+# Dates use the Indian style (day-month-year), which needs the en-GB file.
+electronLanguages:
+  - en-GB
+  - en-US
+
+# The installed program only runs its own, unchanged code.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: msi
+      arch:
+        - x64
+
+# An MSI rather than a Setup.exe: making a Setup.exe means running an unsigned helper
+# program, which Windows Smart App Control blocks. Removing the software never removes the books.
+msi:
+  artifactName: Static-Power-System-Billing-Software-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Static Power System Billing Software
+  runAfterFinish: true
+  # The MSI's own consistency check needs administrator rights. Without them it is skipped, not failed.
+  additionalLightArgs:
+    - "-sw1105"

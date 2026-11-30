@@ -1,0 +1,91 @@
+# Builds the Windows installer on a clean Windows machine, then installs it, uses it and
+# removes it, so that what people download has really been run.
+# A version tag such as v1.1.0 also publishes the installer under Releases.
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Build and test on Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      APP: release/win-unpacked/Static Power System Billing Software.exe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Use a full-size screen
+        shell: pwsh
+        continue-on-error: true
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Install the libraries
+        run: node scripts/ci-run.mjs "Libraries" npm ci --no-audit --no-fund
+      - name: Check types
+        run: node scripts/ci-run.mjs "Types" npm run typecheck
+      - name: Unit and integration tests
+        run: node scripts/ci-run.mjs "Unit tests" npm test
+      - name: Build the installer
+        run: node scripts/ci-run.mjs "Installer build" npm run dist
+      - name: Use the packaged program
+        run: node scripts/ci-run.mjs "Packaged program" node tests/app.e2e.mjs
+        env:
+          APP_EXE: ${{ github.workspace }}/${{ env.APP }}
+      - name: Install it, use it and remove it
+        run: node scripts/ci-run.mjs "Installed program" pwsh -NoProfile -File scripts/try-installer.ps1
+      - name: Write the checksum
+        shell: pwsh
+        run: |
+          $msi = Get-Item release/*.msi
+          "$((Get-FileHash $msi -Algorithm SHA256).Hash.ToLower())  $($msi.Name)" | Set-Content release/SHA256.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: |
+            release/*.msi
+            release/SHA256.txt
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    name: Publish the release
+    needs: windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+          path: installer
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version="$(node -p "require('./package.json').version")"
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "::error::The tag $GITHUB_REF_NAME does not match version $version in package.json"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" installer/*.msi installer/SHA256.txt --verify-tag \
+            --title "Static Power System Billing Software $version" --notes-file .github/release-notes.md
