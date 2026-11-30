@@ -30,7 +30,7 @@ if not exist "%PROGRAM%" (
   echo.
   echo  Setting up for the first time. This needs the internet and takes a few minutes.
   echo.
-  call npm ci --no-audit --no-fund
+  call npm ci --no-audit --no-fund --loglevel=error
   if errorlevel 1 goto failed
 )
 echo  Preparing version %WANT%...
